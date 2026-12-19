@@ -200,7 +200,10 @@ public sealed partial class Plugin {
     private static readonly HashSet<(nint From, nint On, int Which)> dpsFingerNone = new();
     internal bool DpsAnal(nint from, nint on, int which) => dpsAnal.Contains((from, on, which));
     private readonly Dictionary<nint, float> dpsWeight = new();
-    private readonly Dictionary<nint, float> dpsShaftMetres = new();   // (render: each shaft's length as last bent, m)
+    private readonly Dictionary<nint, float> dpsShaftMetres = new();   // (render: each shaft's length as last bent, m - eased)
+    private readonly Dictionary<nint, float> dpsShaftRaw = new();      // (...as measured, not eased - debug logging)
+    private readonly Dictionary<nint, int> dpsShaftSeen = new();       // (...the frame it was last measured)
+    private const float DpsShaftEase = 2f;   // (s to make up most of a change in it)
     // setting a spot up
     internal int dpsPicking = -1;
     internal nint dpsPickActor;          // (GPose: whose spot's being clicked...)
@@ -332,6 +335,14 @@ public sealed partial class Plugin {
         LineUpThenDps(who, ident, which, bottom);
     }
 
+    /// <summary>One of yours (a top) that takes your shaft - not a mouth licking your pussy or anus, nor a hand fingering them.</summary>
+    private bool TopUsesShaft(int hole, bool anal) {
+        var me = Objects.LocalPlayer?.Address ?? 0;
+        if(hole == 2) return !(anal || OralLickOf(me));
+        if(DpsHand(hole)) return !(anal || FingeredInWords(me));
+        return true;
+    }
+
     /// <summary>The DPS itself, once you're lined up (or as you are).</summary>
     private void DpsBegin(nint who, string ident, int which, bool bottom) {
         var what = bottom ? $"{NameOf(who)} 的插进你的 {DpsNames[which]}" : $"你的插进 {NameOf(who)} 的 {DpsNames[which]}";
@@ -350,8 +361,13 @@ public sealed partial class Plugin {
         foreach(var old in myDps.ToArray()) {
             // (both hands at once - on one shaft, yours or theirs: the other hand goes on)
             if(DpsHand(which) && DpsHand(old.Hole) && old.Hole != which && old.Target == who && old.Bottom == bottom) continue;
+            // (a mouth and a hand on the same one: both - a rimjob or a lick while fingering them, sucking while stroking it)
+            if(old.Target == who && old.Bottom == bottom && ((which == 2 && DpsHand(old.Hole)) || (old.Hole == 2 && DpsHand(which)))) continue;
             // (yours between someone's breasts, and someone else's too: both at once - Tits.cs)
             if(which == DpsTits && old.Hole == DpsTits && !bottom && !old.Bottom && old.Target != who) continue;
+            // (your one shaft in one place - but a mouth or a hand on your pussy or anus isn't on it: a rimjob going on
+            // while you finger or stroke yourself, a hand on you while you're licked - both)
+            if(!bottom && !old.Bottom && old.Target != who && !(TopUsesShaft(which, behind) && TopUsesShaft(old.Hole, old.Anal))) continue;
             if((!bottom && !old.Bottom) || (bottom && old.Bottom && old.Hole == which) || old.Target == who) DpsStop(old, string.Empty);
         }
         if(myDps.Count >= 6) DpsStop(myDps[0], string.Empty);
@@ -436,6 +452,7 @@ public sealed partial class Plugin {
     /// for a while (their game ends it).</summary>
     internal void DpsStopAll() {
         var any = myDps.Count > 0;
+        if(grabTitsOf != 0) StopGrabTits("已停止。");   // (Grab Tits too)
         DpsStop(string.Empty);
         var mine = MyIdent();
         foreach(var remote in remotes.Values) {
@@ -623,43 +640,30 @@ public sealed partial class Plugin {
         if(!remotes.TryGetValue(dpsAsking, out var remote) || remote.Owner == 0) return;
         var name = NameOf(remote.Owner);
         if(config.AutoDenyDps && !config.DefDpsOk) { dpsDenied[dpsAsking] = DateTime.UtcNow.AddSeconds(20); return; }
-        var viewport = ImGui.GetMainViewport();
-        ImGui.SetNextWindowPos(viewport.Pos + viewport.Size / 2, ImGuiCond.Always, new Vector2(0.5f, 0.5f));
-        var flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove |
-                    ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoCollapse;
-        if(!ImGui.Begin("##dpsprompt", flags)) { ImGui.End(); return; }
-        ImGui.TextColored(new Vector4(1f, 0.6f, 0.85f, 1f), name);
-        ImGui.SameLine(0, 4);
+        string message;
         var spotName = DpsNames[Math.Clamp(dpsAskingHole, 0, DpsNames.Length - 1)];
         // (the mouth, a hand on the butthole)
         var askedBehind = remote.Dps.Anal.Contains((MyIdent(), dpsAskingHole, dpsAskingBottom));
         if(askedBehind && dpsAskingHole == 2)
-            ImGui.TextUnformatted(dpsAskingBottom ? "想要把嘴贴在你的肛门上（DPS）。" : "想要你的嘴贴在他们的肛门上（DPS）。");
+            message = dpsAskingBottom ? "想让嘴贴上你的后穴。" : "想让你的嘴贴上他们的后穴。";
         else if(askedBehind && DpsHand(dpsAskingHole))
-            ImGui.TextUnformatted(dpsAskingBottom ? $"想用他们的 {spotName} 手指你的肛门（DPS）。" : $"想让你用你的 {spotName} 手指他们的肛门（DPS）。");
+            message = dpsAskingBottom ? $"想用他们的 {spotName} 弄你的后穴。" : $"想让你用你的 {spotName} 弄他们的后穴。";
         // (the mouth, and the shaft's side has none: a pussy - yours if they want yours, theirs if they want theirs in)
         else if(dpsAskingHole == 2 && OralLickOf(dpsAskingBottom ? Objects.LocalPlayer?.Address ?? 0 : remote.Owner))
-            ImGui.TextUnformatted(dpsAskingBottom ? "想要为你口交（DPS）。" : "想要你的嘴在他们的私处上（DPS）。");
+            message = dpsAskingBottom ? "想给你口交。" : "想让你的嘴贴上他们的私处。";
         // (a hand on a pussy: fingering - you, or them)
         else if(DpsHand(dpsAskingHole) && FingeredInWords(dpsAskingBottom ? (SelfActor()?.Address ?? 0) : remote.Owner))
-            ImGui.TextUnformatted(dpsAskingBottom ? $"想用他们的 {spotName} 手指你（DPS）。" : $"想让你用你的 {spotName} 手指他们（DPS）。");
-        else ImGui.TextUnformatted(dpsAskingBottom ? $"想让你的插进他们的 {spotName}（DPS）。" : $"想把他们的插进你的 {spotName}（DPS）。");
-        ImGui.Spacing();
-        var width = 120 * UiScale;
-        var row = width * 3 + ImGui.GetStyle().ItemSpacing.X * 2;
-        var free = ImGui.GetContentRegionAvail().X - row;
-        if(free > 0) ImGui.SetCursorPosX(ImGui.GetCursorPosX() + free / 2);
-        if(ImGui.Button("始终接受", new Vector2(width, 0))) {
+            message = dpsAskingBottom ? $"想用他们的 {spotName} 弄你。" : $"想让你用你的 {spotName} 弄他们。";
+        else message = dpsAskingBottom ? $"想让你的插进他们的 {spotName}。" : $"想把他们的插进你的 {spotName}。";
+        var answer = ConsentPrompt("dps", remote, name, message);
+        if(answer == ConsentChoice.Always) {
             if(config.SyncPairs.FirstOrDefault(p => p.Uid == dpsAsking) is { } pair) pair.DpsOk = true;
             else if(AutoPrefMakeForUid(dpsAsking, name) is { } auto) auto.DpsOk = true;
             else dpsOnce.Add(dpsAsking);
             Save();
         }
-        ImGui.SameLine();
-        if(ImGui.Button("接受一次", new Vector2(width, 0))) dpsOnce.Add(dpsAsking);
-        ImGui.SameLine();
-        if(ImGui.Button("拒绝", new Vector2(width, 0))) dpsDenied[dpsAsking] = DateTime.UtcNow.AddSeconds(20);
-        ImGui.End();
+        if(answer == ConsentChoice.Once) dpsOnce.Add(dpsAsking);
+        if(answer == ConsentChoice.Deny) dpsDenied[dpsAsking] = DateTime.UtcNow.AddSeconds(20);
     }
 
     // ---------------------------------------------------------------- sync
@@ -873,7 +877,14 @@ public sealed partial class Plugin {
         foreach(var (from, on, which, hole) in list) {
             if(from == 0 || on == 0 || DpsHand(which)) continue;   // (a hand: held and stroked - HandDps.cs)
             // (a mouth on her pussy: no shaft to bend into it - Oral.cs; its ease starts from nothing if it turns to a bob)
-            if(which == 2 && OralOnPussy(from, on)) { dpsWeight.Remove(from); continue; }
+            if(which == 2 && OralOnPussy(from, on)) {
+                // (its ease keyed by the one licked: theirs into someone else at the same time - a shaft in a mouth while
+                // they're rimmed - keeps its own; taken away every frame, that shaft never got into the mouth)
+                var shaftElsewhere = false;
+                foreach(var (f, o, w, _) in list) if(f == from && (o != on || w != which) && !DpsHand(w) && !(w == 2 && OralOnPussy(f, o))) { shaftElsewhere = true; break; }
+                if(!shaftElsewhere) dpsWeight.Remove(from);
+                continue;
+            }
             // (one shaft between several pairs of breasts: bent into the first one's - the first to start)
             if(which == DpsTits && ((titsLead.TryGetValue(from, out var lead) && lead != on) || !titsBent.Add(from))) continue;
             try { DpsBend(from, on, which, hole); }
@@ -947,8 +958,16 @@ public sealed partial class Plugin {
         var length = along[count - 1] + tip;
         if(length < 0.01f || !float.IsFinite(length)) return;
         // (how long it is, m - for the head bobbing on it: Oral.cs)
-        if(dpsShaftMetres.Count > 64) dpsShaftMetres.Clear();
-        dpsShaftMetres[from] = length * size;
+        if(dpsShaftMetres.Count > 64) { dpsShaftMetres.Clear(); dpsShaftRaw.Clear(); dpsShaftSeen.Clear(); }
+        var metres = length * size;
+        dpsShaftRaw[from] = metres;
+        // (eased: the measure moves about from frame to frame - with how deep it is, the shaft's own bounce, Customize+ -
+        // and a head bobbing on it (Oral.cs) went back and forth with it each frame. Never jumped to: only a shaft not
+        // measured for a moment starts from what it measures)
+        var recent = dpsShaftSeen.TryGetValue(from, out var seenAt) && seenAt >= renderFrame - 60;
+        dpsShaftMetres[from] = recent && dpsShaftMetres.TryGetValue(from, out var easedWas) && easedWas > 0.01f && float.IsFinite(easedWas)
+            ? easedWas + (metres - easedWas) * MathF.Min(1f, Math.Clamp(lastDt, 0f, 0.1f) / DpsShaftEase) : metres;
+        dpsShaftSeen[from] = renderFrame;
         var baseAt = places[0];
         var toEntry = entry - baseAt;
         var far = toEntry.Length();

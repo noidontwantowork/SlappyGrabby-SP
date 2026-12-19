@@ -33,7 +33,7 @@ namespace GrabbySlappy;
 public sealed partial class Plugin {
     private const int PartialKey = -2771;          // (our temporary settings' key: redress removes only these)
     // the character's gear models (0 head ... 4 feet): Penumbra's slot name, Glamourer's slot, the IMC attribute letter
-    private static readonly (string Equip, int Slot, char Letter)[] GearModels = { ("头部", 3, 'm'), ("身体", 4, 't'), ("手部", 5, 'g'), ("腿部", 7, 'd'), ("脚部", 8, 's') };
+    private static readonly (string Equip, int Slot, char Letter)[] GearModels = { ("Head", 3, 'm'), ("Body", 4, 't'), ("Hands", 5, 'g'), ("Legs", 7, 'd'), ("Feet", 8, 's') };
     private static readonly Regex SkinMaterial = new(@"mt_c\d{4}b\d{4}", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private sealed class PartialLookup {
@@ -784,7 +784,7 @@ public sealed partial class Plugin {
         try {
             using var json = ParseJson(file);
             var top = json.RootElement;
-            meta = new ModMeta { Name = MetaStr(top, "名字") };
+            meta = new ModMeta { Name = MetaStr(top, "Name") };
             var groups = new List<JsonElement>();
             var olds = new List<JsonDocument>();
             try {
@@ -803,7 +803,7 @@ public sealed partial class Plugin {
                 var groupNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach(var g in groups) {
                     var group = new MetaGroup {
-                        Name = MetaStr(g, "名字"), Type = MetaStr(g, "类型"), Priority = MetaNum(g, "Priority", 0), Index = meta.Groups.Count, Conditional = MetaHas(g, "Condition"),
+                        Name = MetaStr(g, "Name"), Type = MetaStr(g, "Type"), Priority = MetaNum(g, "Priority", 0), Index = meta.Groups.Count, Conditional = MetaHas(g, "Condition"),
                         Id = Guid.TryParse(MetaStr(g, "Id"), out var groupId) ? groupId : Guid.Empty,
                     };
                     if(!groupNames.Add(group.Name)) meta.Unsure = true;
@@ -819,7 +819,7 @@ public sealed partial class Plugin {
                     if(g.TryGetProperty("Options", out var options) && options.ValueKind == JsonValueKind.Array)
                         foreach(var o in options.EnumerateArray()) {
                             var option = new MetaOption {
-                                Name = MetaStr(o, "名字"), Priority = MetaNum(o, "Priority", 0), Index = group.Options.Count, Conditional = MetaHas(o, "Condition"),
+                                Name = MetaStr(o, "Name"), Priority = MetaNum(o, "Priority", 0), Index = group.Options.Count, Conditional = MetaHas(o, "Condition"),
                                 Disable = MetaFlag(o, "IsDisableSubMod"), Mask = (ushort)(MetaNum(o, "AttributeMask", 0) & 0x3FF),
                                 OnlyMeta = !MetaNotEmpty(o, "Files") && !MetaNotEmpty(o, "FileSwaps"),
                                 Id = Guid.TryParse(MetaStr(o, "Id"), out var optionId) ? optionId : Guid.Empty,
@@ -859,7 +859,7 @@ public sealed partial class Plugin {
         foreach(var m in list.EnumerateArray()) {
             count++;
             if(!m.TryGetProperty("Manipulation", out var x)) continue;
-            switch(MetaStr(m, "类型")) {
+            switch(MetaStr(m, "Type")) {
                 case "Imc" when x.TryGetProperty("Entry", out var entry):
                     into.Add(new MetaEdit(true, MetaStr(x, "ObjectType"), MetaStr(x, "EquipSlot"), MetaNum(x, "PrimaryId", -1), MetaNum(x, "Variant", -1),
                         (ushort)(MetaNum(entry, "AttributeMask", 0) & 0x3FF), string.Empty, 0, true));

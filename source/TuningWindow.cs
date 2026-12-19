@@ -118,9 +118,9 @@ public sealed partial class Plugin {
             if(def.Kind == ZoneKind.Penis) {
                 ImGui.Separator();
                 ImGui.TextDisabled("弯曲限制（度）");
-                Slider("Up", ref GrabRules.BendUp, 0f, 179f, "%.0f", "朝向腹部。");
+                Slider("上", ref GrabRules.BendUp, 0f, 179f, "%.0f", "朝向腹部。");
                 Slider("向下", ref GrabRules.BendDown, 0f, 179f, "%.0f", "远离腹部。");
-                Slider("Sides", ref GrabRules.BendSide, 0f, 179f, "%.0f", "左右。");
+                Slider("左右", ref GrabRules.BendSide, 0f, 179f, "%.0f", "左右。");
                 ImGui.TextDisabled("（上面的阴茎最大角度不生效：生效的是这些限制。）");
             }
 

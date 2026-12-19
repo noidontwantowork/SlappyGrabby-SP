@@ -8,12 +8,14 @@
 ```
 Dev\zhloc\
   zh.py              唯一入口：merge / scan / apply / fuzzy / harvest / verify / stats
-  zh.tsv             合并后的总词库（2863 条，apply 只读这个）
+  zh.tsv             合并后的总词库（2979 条，apply 只读这个）
   conflicts.tsv      合并冲突记录（14 条，已按优先级裁决）
   untranslated.tsv   最近一次 scan 的结果（未命中词库的候选）
   fuzzy.tsv          最近一次 fuzzy 的结果（上游改变量名导致失配的条目）
 
   —— 词库来源，按优先级从高到低 ——
+  zh_map18.tsv   2 条   脱衣页「我有阴茎 / 我有私处」两条 Tooltip（含 `\n` 换行，scan 不扫）
+  zh_map17.tsv 114 条  0.1.1519 新增功能与漏译（许可请求 POV+/液体/射乳/喷液、抓胸、DpsDev、Consent 请求语、TOGETHER/FUN 全大写标题、Actors 窗口标签、短标签单词）
   zh_map16.tsv   5 条   0.1.1438 新增功能（DPS 分节重置按钮、重置箭头默认/恢复默认 Tooltip）
   zh_map15.tsv 119 条  0.1.1434 新增功能（Actors / GPose 场景 / SceneAlign / DPS 肛门相关 / 新 Tooltip 与提示）
   zh_map14.tsv  85 条  0.1.1385 新增功能（SoloClimax / DPS 声音 / Rates / 新标签与新提示）
@@ -32,7 +34,7 @@ Dev\zhloc\
   zh_map2.tsv  342 条   批量批（0.1.1190 新增 UI、种族名、音频名）
   zh_map.tsv  1667 条   首轮 diff（从 0.1.1035 已汉化版逐行导出）
 
-  zh_raw.tsv    41 条   含内嵌引号/半译片段的裸文本替换（不走 "字面量" 匹配）
+  zh_raw.tsv    53 条   含内嵌引号/半译片段的裸文本替换（不走 "字面量" 匹配）
   mk7.py mk8.py mk9.py mk10.py mk5b.py   生成各批次 tsv 的脚本（原文从源码/JSON 取，防手抄）
   say_candidates.json / ui_candidates.json  分类导出，用于下一轮补译
   apply_zh.py apply_zh_dir.py make_map.py cmp_il.py  旧版工具，已被 zh.py 取代，仅留档
@@ -145,9 +147,9 @@ harvest 出来的条目必须人工核一遍（行内多字面量会错位）。
 
 ## 八、当前覆盖情况
 
-- `zh.tsv` **2858 条**，覆盖 0.1.1434 全部 `.cs` 的玩家可见文案：主窗口、设置、按键任务职业下拉（43 个职业全称 + `全部（ALL）`）、牵手/抱起/锁链/亲吻/对打/DPS（含面部/射精/手部/深度/肛门全部标签）/玩具/脱衣/相机/时间线/演员控制（Actors）/GPose 场景、`/slappy` 命令帮助、`[Slappy & Grabby]` 聊天消息整类、DTR 状态栏提示。
-- 最近一次 `scan`：`untranslated.tsv` **155 条**，逐条核对后全部属于第五节的"不翻译"类别（日志、格式串、命令别名、键名、签名、资源名、已汉化的混杂串），没有面向用户的文案。
-- 最近一次 `fuzzy`：`fuzzy.tsv` **4 条**（0.1.1438；均为日志/命令别名/注释类误报，无需处理）。
+- `zh.tsv` **2979 条**，覆盖 0.1.1519 全部 `.cs` 的玩家可见文案：主窗口、设置、按键任务职业下拉（43 个职业全称 + `全部（ALL）`）、牵手/抱起/锁链/亲吻/对打/DPS（含面部/射精/手部/深度/肛门全部标签）/玩具/脱衣/相机/时间线/演员控制（Actors）/GPose 场景、`/slappy` 命令帮助、`[Slappy & Grabby]` 聊天消息整类、DTR 状态栏提示。
+- 最近一次 `scan`：`untranslated.tsv` **184 条**，逐条核对后全部属于第五节的"不翻译"类别（日志、格式串、命令别名、键名、签名、资源名、已汉化的混杂串），没有面向用户的文案。
+- 最近一次 `fuzzy`：`fuzzy.tsv` **9 条**（0.1.1519；均为日志/命令别名/注释类误报，无需处理）。
 
 ## 九、维护约定
 
@@ -168,11 +170,13 @@ python zh.py verify ..\_src1190_plain ..\GrabbySlappy\GrabbySlappy
   - `DpsWindowSpots` 数组本身仍是「乳交」（设置组合框、Dps 弹窗等其它界面不动）。
   - 上游改到这些行时需同步改 `zh_raw.tsv` 第 18 行（DPS 提示句 ` (your actor)` / `/slappy stop ends it.`）与 24/25/26 行。
 - **非中文客户端 / TC 客户端豆腐块修复**（`SharpFonts.cs` 的 `Start`）：`han` 恒为 `true`，任何客户端都加载汉字区 `0x3400-0x4DBF / 0x4E00-0x9FFF`。原判据只认 `Japanese` 和以 `Chinese` 开头的语言名，漏掉了 `TraditionalChinese`，英文/德文/法文/韩文客户端也都不加载汉字，导致中文界面整片豆腐。
-- **SP 需求修复（上游 0.1.1434 / 0.1.1438 均未采纳，每次上游更新后都必须复核还在）**：
+- **SP 需求修复（上游 0.1.1434 / 0.1.1438 / 0.1.1519 均未采纳，每次上游更新后都必须复核还在）**：
   - `Humanized.cs`：`IndexOf(nint actor)` 与 `LocalLookEditable(nint actor)`（`ObjectKind != Pc && DrawIsHuman`）。
   - `Fight.cs`：`fightDummyAgainst` + `FightDummyStart(nint against = 0)`，`LocalLookEditable(who)` 直接开打。
   - `Undress.cs`：`LocalLookEditable(who)` 走 `TakeOff(slot, NameOf(who), (int)IndexOf(who))`；`RedressLocal(who)` / `dressedOf` 本地穿回；`GlamourerSlotNames` 保持英文键名。
   - `HandHolding.cs`：`HoldsHandsWith(actor) => config.UseHands || IsPair(actor) || LocalLookEditable(actor)`。
   - `Dps.cs`：`LocalLookEditable(who)` 时 `ident = string.Empty`（本地模式，不发同步）。
   - `KeyConditions.cs`：`JobNamesCn` 职业中文名表（43 个职业 + `全部（ALL）` + 全角括号）。
-  - 0.1.1434 新文件 `Actors.cs` / `GposeActions.cs` / `GposeScene.cs` / `GposeStance.cs` / `SceneAlign.cs` 为上游新增功能，SP 不需要改动，仅汉化。
+  - **在线人数后缀**：`OnlineCount.cs:27` 的 `$"{text[3..]} online"` 走 `zh_raw.tsv` 改为 `在线`（插值串单词后缀，`scan` 扫不出，只能手工补）。
+- **脱衣槽位名的三处同名陷阱**：`OptionsWindow.cs` 的 `UndressRows` 是界面显示名 → 要译成 头部/身体/手部/腿部/脚部/耳部/颈部/腕部；`Undress.cs` 的 `GlamourerSlotNames` 是 Glamourer JSON 属性名、`PartialUndress.cs` 的 `GearModels` 是 Penumbra/模型标识 → **必须保持英文**。`zh_raw.tsv` 里的两条反译规则因此带上了区分尾巴（`(12, "RFinger"), (14, "LFinger")` 只匹配 GlamourerSlotNames；`("头部", 3, 'm')...` 只匹配 GearModels），以后改槽位名别把它们拆开。
+- 0.1.1434 新文件 `Actors.cs` / `GposeActions.cs` / `GposeScene.cs` / `GposeStance.cs` / `SceneAlign.cs` 为上游新增功能，SP 不需要改动，仅汉化。

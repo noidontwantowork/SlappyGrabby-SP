@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
-using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 
 namespace GrabbySlappy;
@@ -193,7 +192,7 @@ public sealed partial class Plugin {
 
     // (Glamourer's names for its equipment slots, as in its state)
     private static readonly (int Slot, string Name)[] GlamourerSlotNames = {
-        (3, "头部"), (4, "身体"), (5, "手部"), (7, "腿部"), (8, "脚部"), (9, "耳部"), (10, "颈部"), (11, "腕部"), (12, "RFinger"), (14, "LFinger"),
+        (3, "Head"), (4, "Body"), (5, "Hands"), (7, "Legs"), (8, "Feet"), (9, "Ears"), (10, "Neck"), (11, "Wrists"), (12, "RFinger"), (14, "LFinger"),
     };
 
     /// <summary>What your character wears now, per slot (Glamourer's item ids; facewear: its glasses id) - null: it couldn't be read.
@@ -326,7 +325,8 @@ public sealed partial class Plugin {
                 else if(!TakePartOff(remote, NameOf(remote.Owner))) TakeOff(slot, NameOf(remote.Owner));
                 continue;
             }
-            undressAsking ??= (remote.Uid, remote.UndressWanted);
+            if(undressAsking == null || undressAsking.Value.Uid == remote.Uid)
+                undressAsking = (remote.Uid, remote.UndressWanted);
         }
         if(undressAsking is { } asking && (!remotes.TryGetValue(asking.Uid, out var asker) || asker.UndressWanted == 0)) undressAsking = null;
         // (one question at a time: hands, the leash, then this)
@@ -348,22 +348,11 @@ public sealed partial class Plugin {
             undressAsking = null;
             return;
         }
-        var viewport = ImGui.GetMainViewport();
-        ImGui.SetNextWindowPos(viewport.Pos + viewport.Size / 2, ImGuiCond.Always, new Vector2(0.5f, 0.5f));
-        var flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove |
-                    ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoCollapse;
-        if(!ImGui.Begin("##undressprompt", flags)) { ImGui.End(); return; }
-        ImGui.TextColored(new Vector4(1f, 0.6f, 0.85f, 1f), name);
-        ImGui.SameLine(0, 4);
-        ImGui.TextUnformatted(asking.Slot == UndressRedress ? "想把你的衣服穿回去（你脱掉前穿的那套）。"
-            : PartialFor(remote) is { } part ? $"想脱掉你{UndressName(part.Slot)}的一部分（你 mod 的选项 —— /slappy redress 可以穿回去）。"
-            : $"想脱掉你的{UndressName(asking.Slot)}（Glamourer —— /slappy redress 可以穿回去）。");
-        ImGui.Spacing();
-        var width = 120 * UiScale;
-        var row = width * 3 + ImGui.GetStyle().ItemSpacing.X * 2;
-        var free = ImGui.GetContentRegionAvail().X - row;
-        if(free > 0) ImGui.SetCursorPosX(ImGui.GetCursorPosX() + free / 2);
-        if(ImGui.Button("始终接受", new Vector2(width, 0))) {
+        var message = asking.Slot == UndressRedress ? "想给你把衣服穿回去。"
+            : PartialFor(remote) is { } part ? $"想脱掉你 {UndressName(part.Slot)} 的一部分。"
+            : $"想脱掉你的 {UndressName(asking.Slot)}。";
+        var answer = ConsentPrompt("undress", remote, name, message);
+        if(answer == ConsentChoice.Always) {
             if(config.SyncPairs.FirstOrDefault(p => p.Uid == asking.Uid) is { } pair) pair.UndressOk = true;
             else if(AutoPrefMakeForUid(asking.Uid, name) is { } auto) auto.UndressOk = true;
             else undressOnce.Add(asking.Uid);
@@ -371,19 +360,16 @@ public sealed partial class Plugin {
             Log.Warning($"[undress] {name}: accepted always");
             undressAsking = null;
         }
-        ImGui.SameLine();
-        if(ImGui.Button("接受一次", new Vector2(width, 0))) {
+        if(answer == ConsentChoice.Once) {
             undressOnce.Add(asking.Uid);
             Log.Warning($"[undress] {name}: accepted once");
             undressAsking = null;
         }
-        ImGui.SameLine();
-        if(ImGui.Button("拒绝", new Vector2(width, 0))) {
+        if(answer == ConsentChoice.Deny) {
             undressDenied[asking.Uid] = DateTime.UtcNow.AddSeconds(15);
             remote.UndressWanted = 0;
             Log.Warning($"[undress] {name}: denied");
             undressAsking = null;
         }
-        ImGui.End();
     }
 }

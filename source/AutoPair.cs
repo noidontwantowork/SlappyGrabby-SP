@@ -207,8 +207,11 @@ public sealed partial class Plugin {
                 "在你彼此靠近时也在这里配对——前提是对方也开着这个。\n" +
                 "未加入你的配对列表。牵手和锁链仍会先询问。");
         if(!config.AutoPair) return changed;
+        var found = autoFound.Count > 0 ? $"({string.Join(", ", autoFound.Distinct())})" : "（未找到同步插件）";
         ImGui.SameLine();
-        ImGui.TextDisabled(autoFound.Count > 0 ? $"({string.Join(", ", autoFound.Distinct())})" : "（未找到同步插件）");
+        // (past the card's edge beside the toggle: under it)
+        if(layoutWidth > 0 && ImGui.CalcTextSize(found).X > ToCardEdge()) ImGui.NewLine();
+        ImGui.TextDisabled(found);
         return changed;
     }
 
@@ -265,7 +268,6 @@ public sealed partial class Plugin {
         var rows = AutoRows();
         var plain = rows.FindAll(r => !r.Set);
         var set = rows.FindAll(r => r.Set);
-        ImGui.Spacing();
         if(ImGui.CollapsingHeader($"自动配对 ({plain.Count(r => r.Status == 0)})###autopairs")) {
             if(plain.Count == 0) ImGui.TextDisabled("附近没有开启自动配对且与你同步的人。");
             else changed |= DrawAutoTable("##autopairs", plain, false);

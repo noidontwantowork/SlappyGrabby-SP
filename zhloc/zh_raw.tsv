@@ -39,3 +39,15 @@ Drag left or right - Shift: faster, Alt: finer.\nCtrl + click to type a number.	
 "Game file: "	"游戏文件："
 "Playing: "	"正在播放："
 "the game's own"	"游戏自带"
+(3, "头部"), (4, "身体"), (5, "手部"), (7, "腿部"), (8, "脚部"), (9, "耳部"), (10, "颈部"), (11, "腕部"), (12, "RFinger"), (14, "LFinger")	(3, "Head"), (4, "Body"), (5, "Hands"), (7, "Legs"), (8, "Feet"), (9, "Ears"), (10, "Neck"), (11, "Wrists"), (12, "RFinger"), (14, "LFinger")
+("头部", 3, 'm'), ("身体", 4, 't'), ("手部", 5, 'g'), ("腿部", 7, 'd'), ("脚部", 8, 's')	("Head", 3, 'm'), ("Body", 4, 't'), ("Hands", 5, 'g'), ("Legs", 7, 'd'), ("Feet", 8, 's')
+MetaStr(top, "名字")	MetaStr(top, "Name")
+Name = MetaStr(g, "名字"), Type = MetaStr(g, "类型")	Name = MetaStr(g, "Name"), Type = MetaStr(g, "Type")
+MetaStr(o, "名字")	MetaStr(o, "Name")
+switch(MetaStr(m, "类型"))	switch(MetaStr(m, "Type"))
+"Slappy & Grabby: not connected ({sync?.Status ?? "waiting"})"	"Slappy & Grabby：未连接（{sync?.Status ?? "waiting"}）"
+KeyRow(22, "Milk",	KeyRow(22, "泌乳",
+? "your" : NameOf(who) + "'s")} breasts can't be found (their body needs breast bones).	? "你的" : NameOf(who) + " 的")}胸部找不到（其身体需要胸部骨骼）。
+? "your" : NameOf(who) + "'s")} breasts are out of reach.	? "你的" : NameOf(who) + " 的")}胸部超出范围。
+$"You  →  {ShownNameOf(grabTitsOf)}"	$"你  →  {ShownNameOf(grabTitsOf)}"
+? $"{text[3..]} online" : "?"	? $"{text[3..]} 在线" : "?"

@@ -1,10 +1,12 @@
 4	"hands: torso"	SkinTrack.cs
 3	" + string.Join("	PairCopies.cs,SkinPoints.cs
+3	"I have a penis"	OptionsWindow.cs,PenisMode.cs
 3	"Slappy & Grabby"	PartialUndress.cs,ServerInfoBar.cs,ToyLink.cs
 2	" | base="	ShaftCollide.cs
 2	" | own="	ShaftCollide.cs
 2	" | tip="	ShaftCollide.cs
 2	"00.0 cm"	SettingsWindow.cs
+2	"I have a pussy"	HandDps.cs,PenisMode.cs
 2	"heard within"	DpsSounds.cs
 2	"heart{which}_{random.Next(1, HeartbeatTakes[which - 1] + 1)}"	ClimaxBeat.cs
 2	"lead: ground"	LeadWalk.cs
@@ -12,6 +14,7 @@
 2	"no shaft base"	Oral.cs,Tits.cs
 2	"not posed"	Kiss.cs,Tits.cs
 2	"out of reach"	Oral.cs,Tits.cs
+2	"out of reach."	GrabTits.cs
 2	"sound demo"	Plugin.cs
 2	"the goal not finite"	Oral.cs,Tits.cs
 2	"the hands"	GPose.cs,Hands.cs
@@ -20,19 +23,32 @@
 2	"too far off to kneel to"	Oral.cs,Tits.cs
 2	"vibrate {device.Name}: {ex.GetBaseException().Message}"	ToyLink.cs
 1	"  after j"	Dps.cs
+1	" (as left last frame - not posed again)"	HeadWatch.cs
 1	" (as {Path.GetFileName(Known(file))})"	SkinPoints.cs
 1	" (bones {sk->PartialSkeletons[0].SkeletonResourceHandle->BoneCount})"	LeashActor.cs
+1	" (not going)"	HeadWatch.cs
+1	" (the game's "	Crouch.cs
 1	" 0x{WatchFrom + i * 4:X}:{was:X}->{now:X}"	FloorProbe.cs
 1	" at {d[index].Translation.X:0.000}/{d[index].Translation.Y:0.000}/{d[index].Translation.Z:0.000}"	Bodies.cs
+1	" fix {run.DepthFix * 1000f:0.0} settled {run.Settled:0.0}"	HeadWatch.cs
+1	" found {run.Found} reach {run.InReach} leant {run.Leant}"	HeadWatch.cs
 1	" left f="	Dps.cs
+1	" shaft {(dpsShaftMetres.TryGetValue(key.From, out var eased) ? eased * 1000f : -1f):0.0} (measured {(dpsShaftRaw.TryGetValue(key.From, out var raw) ? raw * 1000f : -1f):0.0})"	HeadWatch.cs
+1	" {Mm(head)} ({moved * 1000f:0.0})"	HeadWatch.cs
 1	" {name}[{i}] {t.Scale.X:0.000}/{t.Scale.Y:0.000}/{t.Scale.Z:0.000} at {t.Translation.X:0.000}/{t.Translation.Y:0.000}/{t.Translation.Z:0.000}"	Bodies.cs
 1	" | #{p} ({bones.Length} bones, hung on main bone {partial.ConnectedParentBoneIndex} by its {partial.ConnectedBoneIndex}, in sync {pose->ModelInSync})"	Bodies.cs
+1	" | as drawn: not measured yet"	Crouch.cs
 1	" | bend=["	ShaftCollide.cs
 1	" | hips="	ShaftCollide.cs
+1	" | last frame, left by us -> drawn: ankle "	Crouch.cs
+1	" | left leg: hip "	Crouch.cs
 1	" | near="	ShaftCollide.cs
 1	" | pass="	ShaftCollide.cs
 1	" | shove="	ShaftCollide.cs
 1	" | {stage}: hips {hAt.X:0.000},{hAt.Y:0.000},{hAt.Z:0.000} q {hTurn.X:0.000},{hTurn.Y:0.000},{hTurn.Z:0.000},{hTurn.W:0.000}{Kept(hara)} kosi q {kTurn.X:0.000},{kTurn.Y:0.000},{kTurn.Z:0.000},{kTurn.W:0.000}{Kept(kosi)} knee {kAt.X:0.000},{kAt.Y:0.000},{kAt.Z:0.000}{Kept(knee)} ankle {aAt.X:0.000},{aAt.Y:0.000},{aAt.Z:0.000}{Kept(ankle)} kneeR {krAt.X:0.000},{krAt.Y:0.000},{krAt.Z:0.000} ankleR {arAt.X:0.000},{arAt.Y:0.000},{arAt.Z:0.000} handL {hlAt.X:0.000},{hlAt.Y:0.000},{hlAt.Z:0.000} handR {hrAt.X:0.000},{hrAt.Y:0.000},{hrAt.Z:0.000}"	JitterWatch.cs
+1	"(let be)"	Oral.cs
+1	"(let be: kissing)"	Oral.cs
+1	"(let be: the mouth's on another this frame)"	Oral.cs
 1	"000 / min"	SettingsWindow.cs
 1	"Actor 206"	GposeProfiles.cs
 1	"Alt + Shift + ..."	KeyCombos.cs
@@ -62,25 +78,33 @@
 1	"\"anim\":{time * TimelineFps:0.00},"	ClimaxCapture.cs
 1	"a bone not readable"	Kiss.cs
 1	"a clone of you"	Actors.cs
+1	"a hand was taken off."	GrabTits.cs
 1	"aim cum"	Plugin.cs
 1	"asked {local.X * 100:0.0}/{local.Y * 100:0.0}/{local.Z * 100:0.0}cm got {offset.X * 100:0.0}/{offset.Y * 100:0.0}/{offset.Z * 100:0.0}cm"	Tits.cs
 1	"bad bone count"	Kiss.cs
 1	"balloons off"	Plugin.cs
 1	"bend log "	ShaftCollide.cs
 1	"body gear {*(uint*)Unsafe.AsPointer(ref character->DrawData.Equipment(DrawDataContainer.EquipmentSlot.Body)):X8} (wanted {*(uint*)&body:X8})"	LeadWalk.cs
+1	"both hands are busy."	GrabTits.cs
+1	"buzz: back and forth {HeadBuzzRun + 1} frames running, {move.Length() * 1000f:0.0} mm this frame"	HeadWatch.cs
 1	"connected to {Url}"	ToyLink.cs
+1	"consent notifications"	Plugin.cs
 1	"copy #{c.Index} drawn: race {character->DrawData.CustomizeData.Race} (wanted {c.Look.Customize.Race}), "	LeadWalk.cs
 1	"cum aim"	Plugin.cs
 1	"cum lands {land:0.00}"	FloorDebug.cs
 1	"dps climax"	Plugin.cs
 1	"dps dev"	Plugin.cs
 1	"dps rates"	Plugin.cs
+1	"dps x{dps} "	HeadWatch.cs
 1	"finger follow"	Plugin.cs
+1	"fluids stop"	Plugin.cs
 1	"for now"	MountRelease.cs
 1	"forearm roll {hold.Roll * 180 / MathF.PI:0}° (most {MaxForearmRoll * 180 / MathF.PI:0}), wrist bend wanted {hold.WristBend * 180 / MathF.PI:0}° (most {MaxWristBend * 180 / MathF.PI:0})"	Hands.cs
+1	"frame {renderFrame} dt {dt * 1000f:0.0} ms, root {Mm(rootAt)}; {HeadOralState(actor, rootAt)}; frozen starts {frozen} ({frozenAfter} after others) || {track.Line}"	HeadWatch.cs
 1	"frames with a frozen start {track.FrozenFrames} (changed after us {track.FrozenAfterOthers}), arm C+ undone by the leash {track.Cancelled}, C+ measured {(BodyFor(actor).LocalDelta != null)}"	JitterWatch.cs
 1	"f{(int)MathF.Floor(at.X / KeptFloorCell)},{(int)MathF.Floor(at.Z / KeptFloorCell)}"	CumKeep.cs
 1	"get position"	PhoneCamera.cs
+1	"grab tits"	Plugin.cs
 1	"group clear"	Plugin.cs
 1	"hands: after the kiss"	Hands.cs
 1	"hands: arm swing"	Hands.cs
@@ -93,6 +117,7 @@
 1	"in use"	OptionsWindow.cs
 1	"is on"	Ipc.cs
 1	"its dot"	FloorDebug.cs
+1	"jump: {move.Length() * 1000f:0.0} mm this frame, {track.Move.Length() * 1000f:0.0} the one before"	HeadWatch.cs
 1	"knelt no longer"	Tits.cs
 1	"knelt to it no longer (crouched, sat, or they're lying down)"	Oral.cs
 1	"landing: edges, near"	SkinTrack.cs
@@ -101,8 +126,11 @@
 1	"landing: sort"	SkinTrack.cs
 1	"leash: ground"	Leash.cs
 1	"left {*sumLeft:0.00} forward {*sumForward:0.00} strafe/back {*haveBackwardOrStrafe}"	WalkWithPair.cs
+1	"legs w {stance.W:0.00} knelt {stance.KneelShown:0.00}; "	HeadWatch.cs
 1	"let go"	Plugin.cs
+1	"let go."	GrabTits.cs
 1	"look at"	PhoneCamera.cs
+1	"mouth open {m.Open:0.00} (wants {m.Want:0.00}), in {m.LastIn * 100f:0.0} cm; "	HeadWatch.cs
 1	"moved {moved:0.00} m in 2 s ({fromStart:0.00} m from where frozen), turned back {frozenTurned * 57.3f:0}° (+{frozenModelTurned * 57.3f:0}° before drawing)"	FreezeTest.cs
 1	"movement hook {(walkHook != null)}, hands grab it {HandsGrab(ZoneDef.All[press.Target.Zone])}, riding {SelfRiding()}, "	Interaction.cs
 1	"new({F(v.X)}, {F(v.Y)}, {F(v.Z)})"	DevWindow.cs
@@ -123,6 +151,7 @@
 1	"soft log "	ShaftCollide.cs
 1	"solo climax"	Plugin.cs
 1	"started over (its tip moved {Vector3.Distance(part.TipWas, tipWorld) * 100:0} cm in a frame, or went bad) - was {part.ShownAngle:0} deg / {part.ShownSlide * 100:0.0} cm off"	Jiggle.cs
+1	"the game's first person"	PovHead.cs
 1	"the lean failed: {kissLeanMiss}"	Oral.cs
 1	"the mouth spot not finite"	Oral.cs
 1	"the mouth's owner not posed"	Oral.cs

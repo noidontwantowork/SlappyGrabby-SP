@@ -55,6 +55,7 @@ public sealed partial class Plugin {
         var scale = UiScale;
         changed |= ImGui.Checkbox("结##knot", ref config.KnotOn);
         if(ImGui.IsItemHovered()) ImGui.SetTooltip("在你的柱体上时：会在入口停留片刻 —— 然后弹进去。\n配对对象能看到你身上的效果。");
+        changed |= ResetIcon("KnotOn");
         ImGui.SameLine();
         ImGui.TextColored(new System.Numerics.Vector4(1f, 0.25f, 0.25f, 1f), "（实验性）");
         if(!config.KnotOn) ImGui.BeginDisabled();

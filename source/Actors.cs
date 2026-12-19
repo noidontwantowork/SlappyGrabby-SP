@@ -884,7 +884,7 @@ public sealed partial class Plugin {
             var inner = panel - pad * 2;
             ImGui.SetCursorPos(new Vector2(x, pad));
             ImGui.AlignTextToFramePadding();
-            ImGui.TextColored(new Vector4(1f, 0.6f, 0.85f, 1f), "Actors");
+            ImGui.TextColored(new Vector4(1f, 0.6f, 0.85f, 1f), "角色");
             if(ActorControlOn) { ImGui.SameLine(); ImGui.TextColored(new Vector4(1f, 0.25f, 0.25f, 1f), "正在控制角色！"); }
             if(ImGui.IsItemHovered()) ImGui.SetTooltip("Characters beside you, on your screen only.\nGrab one, hold its hand, leash or carry it - it walks along with you.");
             // (Spawn actor: not made yet - what it's to be picked first)
@@ -1016,10 +1016,11 @@ public sealed partial class Plugin {
                     var down = (picked != null ? ActorCrouchNow(picked) : 0f) / CrouchMost * 100f;
                     ImGui.SetCursorPosX(x);
                     ImGui.SetNextItemWidth(sliderWidth);
-                    ImGui.SliderFloat("Crouch##actorcrouch", ref down, 0f, 100f, "%.0f%%");
-                    if(ImGui.IsItemClicked(ImGuiMouseButton.Right)) down = 0f;
+                    // (only when moved here: risen on the knees - the wheel's - is past the slider's end, and stays as it is)
+                    var crouchMoved = ImGui.SliderFloat("蹲下##actorcrouch", ref down, 0f, 100f, "%.0f%%");
+                    if(ImGui.IsItemClicked(ImGuiMouseButton.Right)) { down = 0f; crouchMoved = true; }
                     if(ImGui.IsItemHovered()) ImGui.SetTooltip("右键：站立。");
-                    if(!ledNow && picked != null) ActorCrouchPut(picked, Math.Clamp(down, 0f, 100f) / 100f * CrouchMost);
+                    if(crouchMoved && !ledNow && picked != null) ActorCrouchPut(picked, Math.Clamp(down, 0f, 100f) / 100f * CrouchMost);
                     if(!ledNow && picked != null) {
                         picked.Offset = Vector3.Clamp(by, new Vector3(-300f), new Vector3(300f));
                         picked.Turn = WrapDegrees(turn);
@@ -1053,18 +1054,18 @@ public sealed partial class Plugin {
                         foreach(var (address, name) in cast) if(ImGui.Selectable($"{name}##{label}{address}", address == who)) who = address;
                         ImGui.EndCombo();
                     }
-                    Pick("Giver##actorscene", ref sceneGiver);
-                    Pick("Receiver##actorscene", ref sceneReceiver);
+                    Pick("给予者##actorscene", ref sceneGiver);
+                    Pick("承受者##actorscene", ref sceneReceiver);
                     ImGui.SetCursorPosX(x);
                     ImGui.SetNextItemWidth(inner - ImGui.CalcTextSize("Receiver").X - style.ItemInnerSpacing.X);
-                    if(ImGui.BeginCombo("Spot##actorscene", DpsNames[Math.Clamp(sceneSpot, 0, DpsNames.Length - 1)])) {
+                    if(ImGui.BeginCombo("部位##actorscene", DpsNames[Math.Clamp(sceneSpot, 0, DpsNames.Length - 1)])) {
                         foreach(var i in SceneSpots) if(ImGui.Selectable(DpsNames[i], i == sceneSpot)) sceneSpot = i;
                         ImGui.EndCombo();
                     }
                     ImGui.SetCursorPosX(x);
                     var ok = sceneGiver != 0 && sceneReceiver != 0 && (sceneGiver != sceneReceiver || DpsHand(sceneSpot));
                     ImGui.BeginDisabled(!ok);
-                    if(ImGui.Button("Add##actorscene", new Vector2(70 * scale, 0))) { if(!config.DpsOn) { config.DpsOn = true; Save(); } DpsPoseAdd(sceneGiver, sceneReceiver, sceneSpot); }
+                    if(ImGui.Button("添加##actorscene", new Vector2(70 * scale, 0))) { if(!config.DpsOn) { config.DpsOn = true; Save(); } DpsPoseAdd(sceneGiver, sceneReceiver, sceneSpot); }
                     ImGui.EndDisabled();
                     if(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) ImGui.SetTooltip("The giver's goes into the receiver's spot.\nA hand: the receiver's hand on the giver's.");
                     ImGui.SameLine();

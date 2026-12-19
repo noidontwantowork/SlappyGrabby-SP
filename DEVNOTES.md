@@ -1,7 +1,7 @@
 # Slappy & Grabby SP · 开发说明
 
-基线是 [CandyAppleUwU/SlappyGrabby](https://github.com/CandyAppleUwU/SlappyGrabby) 的 **0.1.1438 官方源码**（上游已公开 `source/`，不再走反编译）。
-版本号保持上游 `0.1.1438` 不变，插件介绍与界面已同步汉化。
+基线是 [CandyAppleUwU/SlappyGrabby](https://github.com/CandyAppleUwU/SlappyGrabby) 的 **0.1.1519 官方源码**（上游已公开 `source/`，不再走反编译）。
+版本号保持上游 `0.1.1519` 不变，插件介绍与界面已同步汉化。
 
 本版把「Glamourer 把陆行鸟 / 宠物 / 召唤物 / 坐骑 / 挂饰画成人」之后的一切交互都按**人**处理：牵手、抓起、抱起、亲、脱衣、DPS、对打、锁链，以及在这些人身上的走路动画、位置写者、时间线驱动。
 
@@ -9,9 +9,9 @@
 
 | 路径 | 说明 |
 | --- | --- |
-| `source/` | 开发工程：170 个 `.cs` + 420 个内嵌资源 + `lib\` + `GrabbySlappy.csproj` + `GrabbySlappy.json` |
+| `source/` | 开发工程：180 个 `.cs` + 422 个内嵌资源 + `lib\` + `GrabbySlappy.csproj` + `GrabbySlappy.json` |
 | `build.ps1` | 编译脚本，0 错误时打包 `dist\` 与 `latest.zip`，`-Deploy <目录>` 可直接部署 |
-| `zhloc/` | 汉化方案：总词库 `zh.tsv`（2863 条）+ 唯一入口 `zh.py`，用法见 [`zhloc/HAN-localization.md`](zhloc/HAN-localization.md) |
+| `zhloc/` | 汉化方案：总词库 `zh.tsv`（2979 条）+ 唯一入口 `zh.py`，用法见 [`zhloc/HAN-localization.md`](zhloc/HAN-localization.md) |
 | `tools/` | `extract-res.ps1` / `extract_res_cecil.ps1`：从发行版 dll 提取内嵌资源；`diff_sp.py`：比对 SP 与上游的代码差异 |
 | `latest.zip` | 当前构建产物，`publish` workflow 用它发 `latest` release |
 
@@ -137,16 +137,34 @@ else { StartClone(x, true); /* 只有真 NPC 才复制 */ }
 - 新增可见文案 5 条 → `zhloc/zh_map16.tsv`（`重置` / `默认值` / `恢复默认值` / `这里的所有项都是默认值` / `把这里的所有项恢复为默认值`）。
 - 版本号 `0.1.1438.0`，`GrabbySlappy.csproj`、`AssemblyInfo.cs`、`GrabbySlappy.json` 同步，`TOTAL: 0  UNIQUE: 0`，成品 9 文件（dll 23,271,936 B）。
 
+## 0.1.1519 跟进（相对 0.1.1438）
+
+上游 0.1.1519 新增 10 个源文件与 2 个内嵌模型（`m8146b0001_milk.mdl` / `m8146b0001_squirt.mdl`），**仍未采纳**我方 SP 需求（`Humanized.cs` 无 `IndexOf` / `LocalLookEditable`，`Fight.cs` / `Undress.cs` / `Dps.cs` 仍只认 `RemoteFor` 配对，`HandHolding.cs` 不识别本地可编辑对象，`SharpFonts.cs` 无 `han = true`），因此在 1519 源码上重新移植 SP 修复集：
+
+| 新增文件 | 内容 |
+| --- | --- |
+| `ConsentPrompt.cs` | 许可请求提示：通知（Dalamud Toast）或居中窗口，按权限（牵手 / 抱起 / 锁链 / 亲吻 / 脱衣 / DPS / 对打 / 气球）请求，可「始终接受」 |
+| `FluidActors.cs` / `FluidSync.cs` / `FluidTest.cs` / `FluidPick.cs` | 射乳与喷液液体系统：演员液体、8 米内液体同步、`/slappy squirt` / `/slappy milk` 演示、在皮肤上 Pick 喷出位置 |
+| `GrabTits.cs` | 抓胸（Grab Tits）：双手揉捏 / 滚动 / 拉扯 / 托起乳房 |
+| `MilkKey.cs` | 泌乳键（Milk）：按住时反复挤压手下（自己或别人）的乳房并出乳 |
+| `PovHead.cs` | 第一人称下把自己的头缩小下移（仅本地显示），给 POV+ 之类插件用 |
+| `SweepCum.cs` | `/sweep` 动作时清掉 1 米内的地面精液 |
+| `HeadWatch.cs` | 调试用：记录吸吮 / 舔舐时的头部抖动 |
+
+- 版本号 `0.1.1519.0`，`TOTAL: 0  UNIQUE: 0`，成品 9 文件（dll 24,229,888 B）。
+- 新增 / 补译可见文案 → `zhloc/zh_map17.tsv`（114 条）+ `zhloc/zh_map18.tsv`（2 条）。
+
 ## 汉化
 
 全部收在一份方案里，见 [`zhloc/HAN-localization.md`](zhloc/HAN-localization.md)。
 
-- 总词库 `zhloc/zh.tsv` 2863 条，唯一真源；批次来源 `zh_fix.tsv`（人工裁决）> `zh_raw.tsv`（带内嵌引号/反斜杠的原文）> `zh_map16` > `zh_map15` > `zh_map14` > `zh_map13` > `zh_map12` > `zh_map11` > … > `zh_map`（1035 版逐行 diff）。
+- 总词库 `zhloc/zh.tsv` 2979 条，唯一真源；批次来源 `zh_fix.tsv`（人工裁决）> `zh_raw.tsv`（带内嵌引号/反斜杠的原文）> `zh_map18` > `zh_map17` > `zh_map16` > `zh_map15` > `zh_map14` > `zh_map13` > `zh_map12` > `zh_map11` > … > `zh_map`（1035 版逐行 diff）。
 - 唯一入口 `zhloc/zh.py`：`merge` 合并词库、`scan` 列出未译可见串、`apply` 铺到任意源码目录、`harvest` 从汉化版回捞译文、`verify` 比对字面量、`stats` 统计。
 - 上游发新版后：`python zhloc/zh.py merge` → `python zhloc/zh.py scan <源码目录>` → `python zhloc/zh.py apply <源码目录>` → `build.ps1`。
 - 带引号字面替换，只命中 C# 字符串，不碰标识符、路径、注释。
 - 保留原文：插件名、`DPS`、`Discord`、`Ko-Fi`、斜杠宏、`##` 之后的 ImGui id、物理键名、命令别名（`stop` / `letgo`）、`[Slappy & Grabby]` 调试日志、`GlamourerSlotNames` 的 JSON 属性名。
 - 已修正的错译：`SelfCrossButtShape` 的 "the other cheek" 指臀不是脸颊；`Fight.cs` 两处汉化丢了插值符 `$"`；`GlamourerSlotNames` 被误译导致读不到装备。
+- 0.1.1519 修正：`OptionsWindow.cs:36` 的 `UndressRows` 槽位显示名恢复中文（头部/身体/手部/腿部/脚部/耳部/颈部/腕部），而 `Undress.cs:195` 的 `GlamourerSlotNames` 与 `PartialUndress.cs:36` 的 `GearModels` 必须保持英文（`zh_raw.tsv` 的反译规则已收窄区分）；在线人数后缀 `OnlineCount.cs:27` 改为 `在线`；脱衣页两条说明 Tooltip 补译（`zh_map18.tsv`）。
 
 ## 编译与部署
 
@@ -155,7 +173,7 @@ pwsh -File build.ps1                       # 产出 dist\ 与 latest.zip
 pwsh -File build.ps1 -Deploy "D:\...\Dev"  # 顺便部署到游戏插件目录
 ```
 
-编译产物：`GrabbySlappy.dll` 23,271,936 B（约 23.2 MB），另有 manifest、`deps.json` 与 6 个随包依赖（NAudio ×3、NVorbis、Newtonsoft.Json、Buttplug）。
+编译产物：`GrabbySlappy.dll` 24,229,888 B（约 24.2 MB），另有 manifest、`deps.json` 与 6 个随包依赖（NAudio ×3、NVorbis、Newtonsoft.Json、Buttplug）。
 
 ## 验收清单
 
@@ -170,6 +188,7 @@ pwsh -File build.ps1 -Deploy "D:\...\Dev"  # 顺便部署到游戏插件目录
 9. 0.1.1385 新增：肛门 DPS（前后两向提示与消息）、DPS 速率/音效设置、单人高潮、音效试听窗口，全部中文。
 10. 0.1.1434 新增：演员控制（克隆体 / MCDF 外观、动画与目标控制、DPS 场景）、GPose 场景 / 姿态 / 动作 / 自动对齐，全部中文。
 11. 0.1.1438 新增：DPS 分节「重置」按钮与各滑块/下拉的重置箭头、「默认值 / 恢复默认值」Tooltip，全部中文。
+12. 0.1.1519 新增：许可请求提示（通知 / 居中窗口 / 始终接受）、射乳与喷液液体（Pick 位置、浓稠度、滴乳、高潮喷乳/喷液）、抓胸 Grab Tits、泌乳键 Milk、第一人称 POV 隐藏头部、`/sweep` 清扫、演员液体同步，全部中文。
 
 ## 已知限制
 

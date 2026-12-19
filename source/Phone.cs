@@ -1152,7 +1152,7 @@ public sealed partial class Plugin {
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 14 * scale);
         if(ImGui.Begin("##slappyphone", flags)) {
             var swatch = ImGui.GetContentRegionAvail().Y;
-            var tick = ImGui.GetFrameHeight() + ImGui.GetStyle().ItemInnerSpacing.X + ImGui.CalcTextSize("Grid").X;
+            var tick = ImGui.GetFrameHeight() + ImGui.GetStyle().ItemInnerSpacing.X + ImGui.CalcTextSize("网格").X;
             var width = (buttons.X - ImGui.GetStyle().WindowPadding.X * 2 - ImGui.GetStyle().ItemSpacing.X * 7 - swatch * 3 - tick) / 4;
             var size = new Vector2(width, swatch);
             // the handle: drag it to move the bars (double-click: back to where they start)
